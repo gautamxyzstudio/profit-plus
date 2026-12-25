@@ -7,6 +7,8 @@ import { useAdminAuth } from "../../context/AdminAuthContext";
 import { useToast } from "../../context/ToastContext";
 import RichTextEditor from "../../components/RichTextEditor";
 import DatePicker from "../../components/DatePicker";
+import BlogFaqEditor from "../../components/BlogFaqEditor";
+import { BlogFaqItem, combineBlogContentAndFaqs } from "@/app/lib/blogFaq";
 
 export default function CreateBlogPage() {
   const router = useRouter();
@@ -21,6 +23,7 @@ export default function CreateBlogPage() {
   );
   const [shortDescription, setShortDescription] = useState("");
   const [content, setContent] = useState("");
+  const [faqs, setFaqs] = useState<BlogFaqItem[]>([]);
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
 
@@ -128,8 +131,9 @@ export default function CreateBlogPage() {
       formData.append("title", title.trim());
       formData.append("slug", slug.trim().toLowerCase());
       formData.append("date", date);
+      const finalContent = combineBlogContentAndFaqs(content, faqs);
       formData.append("shortDescription", shortDescription.trim());
-      formData.append("content", content.trim());
+      formData.append("content", finalContent);
       formData.append("featuredImage", featuredImageFile);
 
       if (metaTitle.trim()) {
@@ -472,6 +476,9 @@ export default function CreateBlogPage() {
             height="460px"
           />
         </div>
+
+        {/* Blog FAQs & Schema Card */}
+        <BlogFaqEditor faqs={faqs} onChange={setFaqs} />
 
         {/* SEO Meta Tags Card (Collapsible) */}
         <div className="rounded-3xl bg-white border border-zinc-200/80 shadow-xs overflow-hidden">

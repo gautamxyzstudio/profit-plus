@@ -7,6 +7,12 @@ import { useAdminAuth } from "../../../context/AdminAuthContext";
 import { useToast } from "../../../context/ToastContext";
 import RichTextEditor from "../../../components/RichTextEditor";
 import DatePicker from "../../../components/DatePicker";
+import BlogFaqEditor from "../../../components/BlogFaqEditor";
+import {
+  BlogFaqItem,
+  combineBlogContentAndFaqs,
+  extractFaqsFromBlogContent,
+} from "@/app/lib/blogFaq";
 
 interface EditBlogPageProps {
   params: Promise<{
@@ -31,6 +37,10 @@ export default function EditBlogPage({ params }: EditBlogPageProps) {
   const [date, setDate] = useState("");
   const [shortDescription, setShortDescription] = useState("");
   const [content, setContent] = useState("");
+  const [faqs, setFaqs] = useState<BlogFaqItem[]>([]);
+  const [extraSchemas, setExtraSchemas] = useState<Record<string, unknown>[]>(
+    [],
+  );
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
 
@@ -68,7 +78,10 @@ export default function EditBlogPage({ params }: EditBlogPageProps) {
           const d = b.date ? new Date(b.date).toISOString().split("T")[0] : "";
           setDate(d);
           setShortDescription(b.shortDescription || "");
-          setContent(b.content || "");
+          const extracted = extractFaqsFromBlogContent(b.content || "");
+          setContent(extracted.cleanHtml);
+          setFaqs(extracted.faqs);
+          setExtraSchemas(extracted.extraSchemas);
           setMetaTitle(b.metaTitle || "");
           setMetaDescription(b.metaDescription || "");
           setExistingImageUrl(b.featuredImage || null);
@@ -171,8 +184,13 @@ export default function EditBlogPage({ params }: EditBlogPageProps) {
       formData.append("title", title.trim());
       formData.append("slug", slug.trim().toLowerCase());
       formData.append("date", date);
+      const finalContent = combineBlogContentAndFaqs(
+        content,
+        faqs,
+        extraSchemas,
+      );
       formData.append("shortDescription", shortDescription.trim());
-      formData.append("content", content.trim());
+      formData.append("content", finalContent);
       formData.append("metaTitle", metaTitle.trim());
       formData.append("metaDescription", metaDescription.trim());
 
@@ -527,6 +545,9 @@ export default function EditBlogPage({ params }: EditBlogPageProps) {
             height="460px"
           />
         </div>
+
+        {/* Blog FAQs & Schema Card */}
+        <BlogFaqEditor faqs={faqs} onChange={setFaqs} />
 
         {/* SEO Meta Tags (Collapsible) */}
         <div className="rounded-3xl bg-white border border-zinc-200/80 shadow-xs overflow-hidden">

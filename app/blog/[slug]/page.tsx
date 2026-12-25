@@ -5,6 +5,8 @@ import { notFound } from "next/navigation";
 import { Metadata } from "next";
 import { BlogPost, getBlogPost } from "@/constants/blogs";
 import { prisma } from "@/app/lib/prisma";
+import BlogFaqSection from "@/components/BlogFaqSection";
+import { buildFaqJsonLd, extractFaqsFromBlogContent } from "@/app/lib/blogFaq";
 
 export const dynamic = "force-dynamic";
 
@@ -146,9 +148,30 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   const recentPosts = await getRecentBlogs(post.slug);
+  const { cleanHtml, faqs, extraSchemas } = extractFaqsFromBlogContent(
+    post.content,
+  );
+  const faqJsonLd = buildFaqJsonLd(faqs);
 
   return (
     <div className="bg-white min-h-screen text-zinc-900 pb-20 sm:pb-28">
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
+      {extraSchemas.map((schema, index) => (
+        <script
+          key={`jsonld-extra-${index}`}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
+          }}
+        />
+      ))}
       {/* Main Container - max-w-7xl matches Navbar width so content starts directly from the left edge */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 sm:pt-36 md:pt-40 text-left">
         {/* Breadcrumb Navigation matching Screenshot 3 */}
@@ -189,8 +212,11 @@ export default async function BlogPostPage({ params }: Props) {
             - Headings/Strong: 30px Manrope, #1E293B, line-height 41.33px */}
         <article
           className="blog-article w-full text-left"
-          dangerouslySetInnerHTML={{ __html: post.content }}
+          dangerouslySetInnerHTML={{ __html: cleanHtml }}
         />
+
+        {/* Frequently Asked Questions rendered cleanly from FAQ Schema */}
+        <BlogFaqSection faqs={faqs} />
 
         {/* Separator */}
         <div className="my-14 border-t border-zinc-200/80 w-full" />
