@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Outfit, Manrope } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -47,6 +48,16 @@ export default function RootLayout({
       <head>
         <meta name="google-site-verification" content="KRvW8ZeiACsNAXjSCMH8gbcVrIpTuy4io5hX__NG79c" />
         <CanonicalURL />
+        {/* Microsoft Clarity Global Tracking */}
+        <Script id="microsoft-clarity" strategy="beforeInteractive">
+          {`
+            (function(c,l,a,r,i,t,y){
+              c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+              t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+              y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+            })(window, document, "clarity", "script", "xiphqmr40a");
+          `}
+        </Script>
       </head>
       <body className="min-h-screen bg-white text-white flex flex-col font-['Manrope'] selection:bg-[#199250] selection:text-white">
         {/* Website Open Loading Overlay */}
