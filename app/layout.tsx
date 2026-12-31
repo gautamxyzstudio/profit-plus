@@ -73,6 +73,21 @@ export default function RootLayout({
 
         {/* Persistent Footer with Radiant Glow */}
         <Footer />
+
+        {/* Google Analytics 4 (GA4) Global Tag */}
+        <Script
+          id="google-analytics-gtag"
+          src="https://www.googletagmanager.com/gtag/js?id=G-5L3K2VB4CT"
+          strategy="afterInteractive"
+        />
+        <Script id="google-analytics" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', 'G-5L3K2VB4CT');
+          `}
+        </Script>
       </body>
     </html>
   );
